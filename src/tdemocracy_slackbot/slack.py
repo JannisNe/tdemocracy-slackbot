@@ -14,9 +14,10 @@ class SlackNotifier:
         )
         return response["message"]["ts"]
 
-    def send_summary(self, text: str, pdf_path: Path | None) -> None:
+    def send_summary(self, text: str, pdf_path: Path | None) -> str:
         ts = self.post_message(text=text)
         if pdf_path is not None:
             self.client.files_upload_v2(
                 channel=self.channel, file=pdf_path, thread_ts=ts
             )
+        return ts

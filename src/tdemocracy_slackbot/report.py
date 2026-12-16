@@ -11,12 +11,16 @@ import matplotlib.pyplot as plt
 from matplotlib.backends.backend_pdf import PdfPages
 
 
-def render_reports(reports: Iterable[NuclearTransientReport], output_path: Path) -> int:
-    object_ids = set()
+def render_reports(
+    reports: Iterable[NuclearTransientReport], output_path: Path, max_n: int
+) -> int:
+    object_ids = {r.object.id for r in reports}
+    reports = sorted(
+        reports, key=lambda r: max([p.time for p in r.photometry]), reverse=True
+    )
 
     with PdfPages(output_path) as pdf:
-        for report in reports:
-            object_ids.add(report.object.id)
+        for report in reports[:max_n]:
             by_band = defaultdict(list)
             for point in report.photometry:
                 by_band[point.band].append(point)

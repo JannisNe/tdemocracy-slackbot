@@ -2,15 +2,16 @@ import logging
 import json
 import time as time_module
 import traceback
-from datetime import datetime, timedelta
+from datetime import datetime
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from hop.io import StartPosition
 from slack_sdk import WebClient
 from tdemocracy.listen import listen_to_nuclear_stream
+from tqdm import tqdm
 
-from tdemocracy_slackbot.config import Settings, wait_seconds
+from tdemocracy_slackbot.config import Settings, next_run, wait_seconds
 from tdemocracy_slackbot.report import render_reports
 from tdemocracy_slackbot.slack import SlackNotifier
 
@@ -31,27 +32,31 @@ def run_once(settings: Settings, notifier: SlackNotifier) -> int:
     with TemporaryDirectory() as temporary_directory:
         pdf_path = Path(temporary_directory) / "overview.pdf"
         reports = list(
-            listen_to_nuclear_stream(
-                start_at=StartPosition.LATEST,
-                until_eos=True,
-                settings=settings.tdemocracy_settings,
+            tqdm(
+                listen_to_nuclear_stream(
+                    start_at=StartPosition.EARLIEST,
+                    until_eos=True,
+                    settings=settings.tdemocracy_settings,
+                ),
+                desc="Collecting reports",
             )
         )
-        count = render_reports(
-            reports,
-            pdf_path,
-        )
+        LOGGER.info(f"Got {len(reports)} reports")
+        count = render_reports(reports, pdf_path, settings.max_n)
+        now = datetime.now(settings.zoneinfo)
+        heading = f"*Daily digest on {now.strftime('%Y-%m-%d %H:%M')}*\n"
         if count:
             pending_dir.mkdir(parents=True, exist_ok=True)
             pending_pdf.write_bytes(pdf_path.read_bytes())
             pending_manifest.write_text(json.dumps({"count": count}))
+
             notifier.send_summary(
-                f"Daily overview: {count} unique objects.",
+                f"{heading} {count} unique objects since last time.",
                 pending_pdf,
             )
             _clear_pending(pending_dir, pending_pdf, pending_manifest)
         else:
-            notifier.send_summary("Daily overview: 0 unique objects.", None)
+            notifier.send_summary(f"{heading} 0 unique objects.", None)
     return count
 
 
@@ -74,9 +79,7 @@ def run(settings: Settings | None = None) -> None:
 
     while True:
         now = datetime.now(timezone)
-        target = now + timedelta(
-            seconds=1
-        )  # next_run(now, settings.overview_time, timezone)
+        target = next_run(now, settings.overview_time, timezone)
         LOGGER.info(f"Next run: {target}")
         time_module.sleep(wait_seconds(now, target))
         try:

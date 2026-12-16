@@ -15,6 +15,7 @@ class Settings(BaseSettings):
     slack_channel_id: str
     overview_time: time
     timezone: str
+    max_n: int = 100
     tdemocracy_username: str
     tdemocracy_password: SecretStr
     tdemocracy_topic: str = "Ampel-TDEmocracy.nucelar-stream-dev"

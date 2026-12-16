@@ -3,6 +3,7 @@ from pathlib import Path
 from typing import Iterable
 
 import matplotlib
+from tdemocracy.model import NuclearTransientReport
 
 matplotlib.use("Agg")
 
@@ -10,7 +11,7 @@ import matplotlib.pyplot as plt
 from matplotlib.backends.backend_pdf import PdfPages
 
 
-def render_reports(reports: Iterable[object], output_path: Path) -> int:
+def render_reports(reports: Iterable[NuclearTransientReport], output_path: Path) -> int:
     object_ids = set()
 
     with PdfPages(output_path) as pdf:

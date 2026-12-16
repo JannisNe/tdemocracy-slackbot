@@ -13,6 +13,7 @@ dependencies = [
     "slack-sdk>=3.35.0",
     "six>=1.16.0",
     "tdemocracy",
+    "astropy>=8.0.3",
 ]
 
 [project.scripts]

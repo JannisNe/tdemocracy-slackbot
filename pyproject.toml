@@ -6,9 +6,13 @@ readme = "README.md"
 authors = [
     { name = "JannisNe", email = "necker@strw.leidenuniv.nl" }
 ]
-requires-python = ">=3.9"
+requires-python = ">=3.11"
 dependencies = [
+    "matplotlib>=3.10.0",
+    "pydantic-settings>=2.7.0",
     "pytest>=8.4.2",
+    "slack-sdk>=3.35.0",
+    "tdemocracy",
 ]
 
 [project.scripts]

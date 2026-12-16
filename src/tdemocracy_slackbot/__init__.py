@@ -1,2 +1,4 @@
 def main() -> None:
-    print("Hello from tdemocracy-slackbot!")
+    from tdemocracy_slackbot.app import run
+
+    run()

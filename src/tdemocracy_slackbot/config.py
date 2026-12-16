@@ -1,10 +1,11 @@
 import re
-from datetime import datetime, time, timedelta, timezone as utc
+from datetime import UTC, datetime, time, timedelta
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
 from pydantic import SecretStr, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
+from tdemocracy.settings import Settings as TdemocracySettings
 
 
 class Settings(BaseSettings):
@@ -73,8 +74,6 @@ class Settings(BaseSettings):
 
     @property
     def tdemocracy_settings(self):
-        from tdemocracy.settings import Settings as TdemocracySettings
-
         return TdemocracySettings(
             username=self.tdemocracy_username,
             password=self.tdemocracy_password,
@@ -94,5 +93,5 @@ def next_run(now: datetime, overview_time: time, timezone: ZoneInfo) -> datetime
 def wait_seconds(now: datetime, target: datetime) -> float:
     return max(
         0.0,
-        (target.astimezone(utc.utc) - now.astimezone(utc.utc)).total_seconds(),
+        (target.astimezone(UTC) - now.astimezone(UTC)).total_seconds(),
     )

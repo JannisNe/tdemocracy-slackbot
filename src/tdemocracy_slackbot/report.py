@@ -1,13 +1,11 @@
+from collections.abc import Iterable
 from pathlib import Path
-from typing import Iterable
-
-from astropy.table import Table
-import numpy as np
-from tdemocracy.model import NuclearTransientReport
 
 import matplotlib.pyplot as plt
+import numpy as np
+from astropy.table import Table
 from matplotlib.backends.backend_pdf import PdfPages
-
+from tdemocracy.model import NuclearTransientReport
 
 BANDCOLORS = {
     "lsstu": {"label": "LSST u", "c": "blue"},
@@ -63,12 +61,15 @@ def candidate_plot(report: NuclearTransientReport) -> plt.Figure:
         nrows=3, sharex=True, gridspec_kw={"height_ratios": [2.2, 3, 3], "hspace": 0.1}
     )
 
+    host = report.host
+    assert host is not None
+
     # info box
     info = [
         f"Object        {report.object.id}",
         "Host ",
-        f" catalog      {report.host.primary_source}",
-        f" distance     {report.host.distance:.4f} arcsec",
+        f" catalog      {host.primary_source}",
+        f" distance     {host.distance:.4f} arcsec",
         f"Position RMS  {report.mean_position.std:.4f} arcsec",
     ]
     info_ax.axis("off")

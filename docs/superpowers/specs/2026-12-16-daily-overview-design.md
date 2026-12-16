@@ -18,12 +18,17 @@ The process runs a single scheduling loop. At the configured local posting
 time it calls:
 
 ```python
-listen_to_nuclear_stream(until_eos=True)
+listen_to_nuclear_stream(
+    start_at=StartPosition.LATEST,
+    until_eos=True,
+    settings=tdemocracy_settings,
+)
 ```
 
-The `tdemocracy` package opens the configured Kafka topic with its configured
-consumer `group_id`, so Kafka offsets provide the reports since the previous
-call. The service does not maintain a daemon consumer or a report list.
+The `tdemocracy` package opens the configured Kafka topic with an explicitly
+configured persistent consumer `group_id`, so Kafka offsets provide the
+reports since the previous call. A new group starts at the latest stream
+position. The service does not maintain a daemon consumer or a report list.
 
 While consuming the finite batch:
 
@@ -44,17 +49,22 @@ Use one `pydantic-settings` settings model with `.env` support. Slack-specific
 settings include:
 
 - `SLACK_BOT_TOKEN` (required)
-- `SLACK_CHANNEL` (required)
+- `SLACK_CHANNEL_ID` (required Slack channel ID, not a channel name)
 - `OVERVIEW_TIME` (required, `HH:MM`)
 - `TIMEZONE` (required IANA timezone)
 
-The existing `tdemocracy` settings continue to read their own credentials,
-topic, and consumer group configuration from environment variables or `.env`.
+TDEmocracy settings are loaded by the same `pydantic-settings` model:
+
+- `TDEMOCRACY_USERNAME` (required)
+- `TDEMOCRACY_PASSWORD` (required)
+- `TDEMOCRACY_GROUP_ID` (required and persistent)
+- `TDEMOCRACY_TOPIC` (optional, using the package default)
+
 The package requires Python 3.11 or newer.
 
 ## Components
 
-- `Settings`: validates bot configuration and the daily time.
+- `Settings`: validates Slack, TDEmocracy, and daily schedule configuration.
 - `create_lightcurve_pdf(reports, path)`: consumes reports, writes pages, and
   returns the distinct-object count. The iterator is consumed once.
 - `SlackNotifier`: uploads the PDF and sends the summary using `slack_sdk`.
@@ -68,11 +78,11 @@ background worker.
 ## Error handling
 
 - Invalid or missing environment configuration fails during startup.
-- Stream, plotting, and Slack errors are logged and leave the process running
-  so the next scheduled attempt can retry.
-- The PDF is written to a temporary file and cleaned up after the Slack upload.
-- Kafka consumer offsets are relied on for progress; no local checkpoint file is
-  added.
+- Stream, plotting, and Slack errors are logged and leave the process running.
+- A completed report batch is retained in a small local pending-delivery
+  directory until Slack upload and summary delivery both succeed.
+- Kafka consumer offsets are relied on for progress; the pending directory is
+  only a delivery retry spool, not a report database.
 
 ## Testing
 
@@ -91,4 +101,4 @@ tests.
 - Historical backfill or a database.
 - Continuous message-level notifications.
 - Multiple channels or multiple daily reports.
-- Persistent local state beyond Kafka consumer offsets.
+- Historical report storage or a database.

@@ -61,6 +61,7 @@ def _clear_pending(
 
 def run(settings: Settings | None = None) -> None:
     settings = settings or Settings()
+    logging.basicConfig(level=settings.logging_level)
     notifier = SlackNotifier(
         WebClient(token=settings.slack_bot_token.get_secret_value()),
         settings.slack_channel_id,

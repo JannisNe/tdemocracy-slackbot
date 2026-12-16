@@ -8,6 +8,9 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
 class Settings(BaseSettings):
+    logging_level: str = "INFO"
+    slack_bot_token: str
+    slack_channel_id: str
     slack_bot_token: SecretStr
     slack_channel_id: str
     overview_time: time
@@ -90,7 +93,5 @@ def next_run(now: datetime, overview_time: time, timezone: ZoneInfo) -> datetime
 def wait_seconds(now: datetime, target: datetime) -> float:
     return max(
         0.0,
-        (
-            target.astimezone(utc.utc) - now.astimezone(utc.utc)
-        ).total_seconds(),
+        (target.astimezone(utc.utc) - now.astimezone(utc.utc)).total_seconds(),
     )

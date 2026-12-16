@@ -20,7 +20,13 @@ def render_reports(
     )
 
     with PdfPages(output_path) as pdf:
-        for report in reports[:max_n]:
+        for obj in list(object_ids)[:max_n]:
+            report = None
+            for report in reports:
+                if report.object.id == obj:
+                    break
+            if not report:
+                raise RuntimeError(f"No report for {obj} not found")
             by_band = defaultdict(list)
             for point in report.photometry:
                 by_band[point.band].append(point)

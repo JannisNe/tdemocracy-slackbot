@@ -1,7 +1,8 @@
 import logging
 import json
 import time as time_module
-from datetime import datetime
+import traceback
+from datetime import datetime, timedelta
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
@@ -9,7 +10,7 @@ from hop.io import StartPosition
 from slack_sdk import WebClient
 from tdemocracy.listen import listen_to_nuclear_stream
 
-from tdemocracy_slackbot.config import Settings, next_run, wait_seconds
+from tdemocracy_slackbot.config import Settings, wait_seconds
 from tdemocracy_slackbot.report import render_reports
 from tdemocracy_slackbot.slack import SlackNotifier
 
@@ -29,12 +30,15 @@ def run_once(settings: Settings, notifier: SlackNotifier) -> int:
 
     with TemporaryDirectory() as temporary_directory:
         pdf_path = Path(temporary_directory) / "overview.pdf"
-        count = render_reports(
+        reports = list(
             listen_to_nuclear_stream(
                 start_at=StartPosition.LATEST,
                 until_eos=True,
                 settings=settings.tdemocracy_settings,
-            ),
+            )
+        )
+        count = render_reports(
+            reports,
             pdf_path,
         )
         if count:
@@ -70,9 +74,14 @@ def run(settings: Settings | None = None) -> None:
 
     while True:
         now = datetime.now(timezone)
-        target = next_run(now, settings.overview_time, timezone)
+        target = now + timedelta(
+            seconds=1
+        )  # next_run(now, settings.overview_time, timezone)
+        LOGGER.info(f"Next run: {target}")
         time_module.sleep(wait_seconds(now, target))
         try:
             run_once(settings, notifier)
-        except Exception:
-            LOGGER.exception("Daily overview failed")
+        except Exception as e:
+            LOGGER.exception(f"Daily overview failed: {e}")
+            ts = notifier.post_message(f"🚨*ERROR*:```{e}```")
+            notifier.post_message(f"```{traceback.format_exc()}```", ts=ts)

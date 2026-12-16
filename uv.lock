@@ -1449,6 +1449,11 @@ dependencies = [
     { name = "tdemocracy" },
 ]
 
+[package.dev-dependencies]
+dev = [
+    { name = "pytest" },
+]
+
 [package.metadata]
 requires-dist = [
     { name = "matplotlib", specifier = ">=3.10.0" },
@@ -1458,6 +1463,9 @@ requires-dist = [
     { name = "slack-sdk", specifier = ">=3.35.0" },
     { name = "tdemocracy" },
 ]
+
+[package.metadata.requires-dev]
+dev = [{ name = "pytest", specifier = ">=9.2.0" }]
 
 [[package]]
 name = "toml"

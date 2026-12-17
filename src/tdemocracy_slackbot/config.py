@@ -17,6 +17,7 @@ class Settings(BaseSettings):
     overview_time: time
     timezone: str
     max_n: int = 100
+    max_age: float = 20
     tdemocracy_username: str
     tdemocracy_password: SecretStr
     tdemocracy_topic: str = "Ampel-TDEmocracy.nucelar-stream-dev"

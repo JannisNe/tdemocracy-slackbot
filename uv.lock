@@ -1592,11 +1592,15 @@ version = "0.1.0"
 source = { editable = "." }
 dependencies = [
     { name = "astropy" },
+    { name = "hop-client" },
     { name = "matplotlib" },
+    { name = "numpy", version = "2.4.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.12'" },
+    { name = "numpy", version = "2.5.5", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
     { name = "pydantic-settings" },
     { name = "six" },
     { name = "slack-sdk" },
     { name = "tdemocracy" },
+    { name = "tqdm" },
 ]
 
 [package.dev-dependencies]
@@ -1608,11 +1612,14 @@ dev = [
 [package.metadata]
 requires-dist = [
     { name = "astropy", specifier = ">=8.0.3" },
+    { name = "hop-client", specifier = ">=0.12.2" },
     { name = "matplotlib", specifier = ">=3.10.0" },
+    { name = "numpy", specifier = ">=2.4.6" },
     { name = "pydantic-settings", specifier = ">=2.7.0" },
     { name = "six", specifier = ">=1.16.0" },
     { name = "slack-sdk", specifier = ">=3.35.0" },
-    { name = "tdemocracy" },
+    { name = "tdemocracy", specifier = ">=0.0.8" },
+    { name = "tqdm", specifier = ">=4.70.2" },
 ]
 
 [package.metadata.requires-dev]

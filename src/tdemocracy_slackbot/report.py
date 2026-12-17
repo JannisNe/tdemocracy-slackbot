@@ -1,5 +1,5 @@
-from collections.abc import Iterable
 from pathlib import Path
+from typing import Sequence
 
 import matplotlib.pyplot as plt
 import numpy as np
@@ -138,23 +138,15 @@ def candidate_plot(report: NuclearTransientReport) -> plt.Figure:
 
 
 def render_reports(
-    reports: Iterable[NuclearTransientReport], output_path: Path, max_n: int
-) -> int:
-    object_ids = {r.object.id for r in reports}
-    reports = sorted(
-        reports, key=lambda r: max([p.time for p in r.photometry]), reverse=True
-    )
+        reports: Sequence[NuclearTransientReport], output_path: Path, max_n: int
+) -> None:
+    object_ids = [r.object.id for r in reports]
+    unique_ids, counts = np.unique(object_ids, return_counts=True)
+    if any(m := (counts != 1)):
+        raise RuntimeError(f"Objects {unique_ids[m]} have {counts[m]} reports")
 
     with PdfPages(output_path) as pdf:
-        for obj in list(object_ids)[:max_n]:
-            report = None
-            for report in reports:
-                if report.object.id == obj:
-                    break
-            if not report:
-                raise RuntimeError(f"No report for {obj} not found")
+        for report in reports[:max_n]:
             fig = candidate_plot(report)
             pdf.savefig(fig)
             plt.close(fig)
-
-    return len(object_ids)
